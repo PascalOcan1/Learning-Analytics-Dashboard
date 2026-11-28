@@ -1,0 +1,7 @@
+{
+  "name": "lad-app",
+  "private": true,
+  "scripts": {
+    "mobile:start": "npm --prefix mobile start"
+  }
+}

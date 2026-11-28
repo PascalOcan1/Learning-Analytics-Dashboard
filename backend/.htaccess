@@ -1,0 +1,9 @@
+RewriteEngine On
+
+# Allow the mobile client to reach this API from the local network.
+Require all granted
+
+# Serve api/*.php directly; adjust if you prefer pretty routes like /api/login
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^api/([a-zA-Z_]+)/?$ api/$1.php [L,QSA]
