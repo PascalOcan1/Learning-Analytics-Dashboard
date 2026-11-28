@@ -27,14 +27,119 @@ Add screenshots captured from the running app under `docs/screenshots/` before a
 
 ## Architecture
 
+### Component architecture
+
+This view shows the main runtime components and how requests move from the role-based app through the PHP API to MySQL. The CRUD repository is a supporting backend library with an example usage; it is separate from the app's listed REST endpoints.
+
 ```mermaid
-flowchart LR
-    S[Student / Teacher / Admin] --> M[Expo React Native app]
-    M -->|JSON over HTTP, bearer token| A[PHP REST API]
-    A -->|PDO| D[(MySQL database)]
+flowchart TB
+    subgraph Client["Client: Expo React Native"]
+        Actors["Student / Teacher / Administrator"]
+        App["App.js<br/>Fonts, splash screen, safe area"]
+        Nav["AppNavigator<br/>Role-based navigation"]
+        Screens["Screens<br/>Authentication, courses, analytics, alerts, profile"]
+        ApiClient["api/client.js<br/>JSON requests, API URL, timeout, bearer token"]
+        Session["AsyncStorage<br/>authToken and authUser"]
+
+        Actors --> App --> Nav --> Screens
+        Screens --> ApiClient
+        Screens -->|Save or read session data| Session
+        ApiClient -->|Read token; clear on 401| Session
+    end
+
+    subgraph Backend["Backend: PHP 8+"]
+        Routes["REST endpoints<br/>Auth, courses, enrollment, student analytics, admin"]
+        Guards["Shared helpers<br/>JSON/CORS, token and role checks"]
+        Rules["Access and business rules<br/>Course access and enrollment limits"]
+        DbConfig["config/db/db.php<br/>PDO connection"]
+        Crud["Reusable CRUD repository<br/>Separate supporting module"]
+
+        Routes --> Guards
+        Routes --> Rules
+        Guards --> DbConfig
+        Rules --> DbConfig
+        Crud -.-> DbConfig
+    end
+
+    Database[("MySQL<br/>Users, courses, enrollments, assessments,<br/>submissions, attendance, engagement,<br/>analytics, tokens and course-teacher assignments")]
+
+    ApiClient -->|JSON over HTTP; bearer token for protected routes| Routes
+    Routes -->|JSON response| ApiClient
+    DbConfig -->|PDO queries| Database
+    Database -->|Rows| DbConfig
 ```
 
-The mobile API wrapper is in `mobile/src/api/client.js`. The backend validates bearer tokens and applies role and course-access checks in its API endpoints. Passwords are hashed with PHP's `password_hash`; login tokens are opaque, expire after seven days, and are stored in the `auth_tokens` table.
+The backend validates bearer tokens and applies role and course-access checks in its API endpoints. Passwords are hashed with PHP's `password_hash`; login tokens are opaque, expire after seven days, and are stored in the `auth_tokens` table.
+
+### Local development deployment
+
+This diagram describes the local setup documented below, not a production hosting topology.
+
+```mermaid
+flowchart LR
+    subgraph Device["Android / iOS device or emulator"]
+        App["Expo Go<br/>Learning Analytics app"]
+    end
+
+    subgraph Computer["Developer computer"]
+        Expo["Expo CLI / Metro<br/>JavaScript bundle"]
+        PHP["PHP built-in server<br/>backend on port 8080"]
+        MySQL[("MySQL server<br/>lad database")]
+    end
+
+    App <-->|Development bundle connection| Expo
+    App -->|HTTP JSON requests to /api| PHP
+    PHP -->|PDO / MySQL| MySQL
+```
+
+### Use-case diagram
+
+This UML-style diagram shows the main interactions supported by the application. Actors are shown outside the system boundary; the oval nodes are use cases.
+
+```mermaid
+flowchart LR
+    Student[Student]
+    Teacher[Teacher]
+    Admin[Administrator]
+
+    subgraph System["Learning Analytics Dashboard"]
+        Register((Register account))
+        SignIn((Sign in))
+        Catalog((Browse course catalog))
+        Enrollment((Enroll in or drop course))
+        OwnAnalytics((View own learning analytics))
+        AssignedCourses((View assigned courses))
+        StudentAnalytics((Review student analytics))
+        ClassCompare((Compare classes))
+        Alerts((Review at-risk alerts))
+        AdminOverview((View institution overview))
+        TeacherAllocation((Manage course-teacher assignments))
+        Profile((View profile))
+    end
+
+    Student --- Register
+    Student --- SignIn
+    Student --- Catalog
+    Student --- Enrollment
+    Student --- OwnAnalytics
+    Student --- Profile
+
+    Teacher --- SignIn
+    Teacher --- AssignedCourses
+    Teacher --- StudentAnalytics
+    Teacher --- ClassCompare
+    Teacher --- Alerts
+    Teacher --- Profile
+
+    Admin --- SignIn
+    Admin --- AssignedCourses
+    Admin --- StudentAnalytics
+    Admin --- ClassCompare
+    Admin --- Alerts
+    Admin --- AdminOverview
+    Admin --- TeacherAllocation
+    Admin --- Profile
+```
 
 ### Repository structure
 
@@ -56,6 +161,169 @@ mobile/
 ### Data model
 
 The schema in `backend/learning_analytics_schema_mysql.sql` includes users, courses, enrollments, assessments, submissions, attendance, learning objectives, questions, question responses, engagement events, and supporting analytics tables. Authentication adds `password_hash` to users and creates `auth_tokens`. The optional `course_teachers` table supports multiple teachers per course; the API creates it if it is missing.
+
+#### Entity relationship diagram
+
+This is a logical overview of the main database entities; fields are limited to keys and relationship columns for readability. `course_teachers` represents the many-to-many teacher/course assignment, although its add-on script does not declare foreign-key constraints.
+
+```mermaid
+erDiagram
+    USERS {
+        int user_id PK
+        string role
+        string email
+    }
+    COURSES {
+        int course_id PK
+        int teacher_id FK
+        string course_name
+    }
+    COURSE_TEACHERS {
+        int course_id PK
+        int teacher_id PK
+        datetime assigned_at
+    }
+    ENROLLMENTS {
+        int enrollment_id PK
+        int student_id FK
+        int course_id FK
+        string status
+    }
+    LEARNING_OBJECTIVES {
+        int objective_id PK
+        int course_id FK
+    }
+    ASSESSMENTS {
+        int assessment_id PK
+        int course_id FK
+    }
+    QUESTIONS {
+        int question_id PK
+        int assessment_id FK
+        int objective_id FK
+    }
+    SUBMISSIONS {
+        int submission_id PK
+        int student_id FK
+        int assessment_id FK
+    }
+    QUESTION_RESPONSES {
+        int response_id PK
+        int submission_id FK
+        int question_id FK
+    }
+    ATTENDANCE {
+        int attendance_id PK
+        int student_id FK
+        int course_id FK
+    }
+    ENGAGEMENT_EVENTS {
+        bigint event_id PK
+        int student_id FK
+        int course_id FK
+    }
+    DAILY_STUDENT_SUMMARY {
+        int summary_id PK
+        int student_id FK
+        int course_id FK
+    }
+    ACCESS_LOGS {
+        bigint log_id PK
+        int accessed_by FK
+        int target_student_id FK
+    }
+    AUTH_TOKENS {
+        int token_id PK
+        int user_id FK
+    }
+
+    USERS o|--o{ COURSES : primary_teacher
+    USERS ||--o{ COURSE_TEACHERS : teacher
+    COURSES ||--o{ COURSE_TEACHERS : assignments
+    USERS o|--o{ ENROLLMENTS : student
+    COURSES o|--o{ ENROLLMENTS : has
+    COURSES o|--o{ LEARNING_OBJECTIVES : defines
+    COURSES o|--o{ ASSESSMENTS : includes
+    ASSESSMENTS o|--o{ QUESTIONS : contains
+    LEARNING_OBJECTIVES o|--o{ QUESTIONS : tags
+    USERS o|--o{ SUBMISSIONS : submits
+    ASSESSMENTS o|--o{ SUBMISSIONS : receives
+    SUBMISSIONS o|--o{ QUESTION_RESPONSES : contains
+    QUESTIONS o|--o{ QUESTION_RESPONSES : answered_by
+    USERS o|--o{ ATTENDANCE : records
+    COURSES o|--o{ ATTENDANCE : tracks
+    USERS o|--o{ ENGAGEMENT_EVENTS : generates
+    COURSES o|--o{ ENGAGEMENT_EVENTS : records
+    USERS o|--o{ DAILY_STUDENT_SUMMARY : summarized
+    COURSES o|--o{ DAILY_STUDENT_SUMMARY : summarized_for
+    USERS o|--o{ ACCESS_LOGS : accesses
+    USERS o|--o{ ACCESS_LOGS : is_target_of
+    USERS ||--o{ AUTH_TOKENS : owns
+```
+
+### Protected API request sequence
+
+This sequence shows a successful sign-in followed by a protected course request.
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Screen as Login / course screen
+    participant Client as Mobile API client
+    participant Storage as AsyncStorage
+    participant API as PHP API
+    participant DB as MySQL
+
+    User->>Screen: Submit email and password
+    Screen->>Client: login(email, password)
+    Client->>API: POST /auth.php
+    API->>DB: Find user and password_hash
+    DB-->>API: User record
+    API->>API: Verify password and create 7-day token
+    API->>DB: Store token in auth_tokens
+    API-->>Client: Token and user profile
+    Client-->>Screen: Login result
+    Screen->>Storage: Save token and user
+
+    Screen->>Client: Request courses
+    Client->>Storage: Read authToken
+    Storage-->>Client: Token
+    Client->>API: GET /courses.php with bearer token
+    API->>DB: Validate token and load role
+    DB-->>API: Authenticated user
+    API->>DB: Query courses allowed for that role
+    DB-->>API: Course records
+    API-->>Client: JSON response
+    Client-->>Screen: Display courses or an error
+```
+
+### At-risk classification activity
+
+```mermaid
+flowchart TD
+    Start([Start with an active student-course enrollment])
+    Calculate["Calculate average assessment percentage and attendance percentage"]
+    Check{"Score below 60% OR attendance below 80%?"}
+    Classify{"Which threshold is crossed?"}
+    Score["Flag: score"]
+    Attendance["Flag: attendance"]
+    Both["Flag: both"]
+    Clear["No at-risk flag"]
+    Finish([Show in course or admin alerts])
+
+    Start --> Calculate --> Check
+    Check -->|No| Clear
+    Check -->|Yes| Classify
+    Classify -->|Score only| Score
+    Classify -->|Attendance only| Attendance
+    Classify -->|Both| Both
+    Clear --> Finish
+    Score --> Finish
+    Attendance --> Finish
+    Both --> Finish
+```
+
+Only available score or attendance measurements can cross a threshold; missing data alone does not create an at-risk flag.
 
 ## Run locally
 
