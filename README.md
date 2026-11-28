@@ -23,7 +23,35 @@ The alerts are intended to support human follow-up; they are not a diagnosis or 
 
 ## Screenshots and demonstration
 
-Add screenshots captured from the running app under `docs/screenshots/` before assessment. Use synthetic data, and include at least the student, teacher, and admin experiences. Captions should explain what each screenshot demonstrates. Do not commit real learner records, passwords, API keys, or database credentials.
+The screenshots below show the student, teacher, and administrator experiences, along with key mobile onboarding screens. They are stored in [`docs/screenshots/`](docs/screenshots/). Use synthetic data in screenshots; do not commit real learner records, passwords, API keys, or database credentials.
+
+### Web app
+
+**Student analytics** — course performance and topic mastery.
+
+<img src="docs/screenshots/Web/student%20analytics.png" alt="Student analytics page showing overall performance and topic mastery" width="720">
+
+**Teacher dashboard** — class performance, learners, and follow-up indicators.
+
+<img src="docs/screenshots/Web/teachers%20dashboard.png" alt="Teacher dashboard showing class performance and learner support indicators" width="720">
+
+**Administrator overview** — institution staffing coverage, enrollment, and alerts.
+
+<img src="docs/screenshots/Web/admin%20dashboard%20institution%20overview.png" alt="Administrator overview showing institution-wide staffing and learner metrics" width="720">
+
+### Mobile app
+
+**Onboarding** — introduction to the Learning Analytics app.
+
+<img src="docs/screenshots/Mobile/onboarding/1.png" alt="Mobile onboarding screen introducing Learning Analytics" width="320">
+
+**Sign in** — mobile login screen.
+
+<img src="docs/screenshots/Mobile/login.png" alt="Mobile sign-in screen" width="320">
+
+**Create an account** — mobile student registration screen.
+
+<img src="docs/screenshots/Mobile/register.png" alt="Mobile registration screen" width="320">
 
 ## Architecture
 
