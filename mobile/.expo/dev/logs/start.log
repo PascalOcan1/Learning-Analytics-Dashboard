@@ -773,3 +773,12 @@
 {"_e":"metro:bundling:progress","_t":1790747026916,"id":"1","progress":0.8674402503425138,"total":1253,"current":1167}
 {"_e":"metro:bundling:progress","_t":1790747027016,"id":"1","progress":0.9646861036995081,"total":1291,"current":1268}
 {"_e":"metro:bundling:done","_t":1790747027221,"id":"1","total":1291,"ms":2615.1611}
+{"_e":"root:init","_t":1795880495589,"format":"v0-jsonl","version":"57.0.27"}
+{"_e":"env:mode","_t":1795880495886,"nodeEnv":"development","babelEnv":"development","mode":"development"}
+{"_e":"env:load","_t":1795880496149,"mode":"development","files":["../..\\..\\.env"],"env":{"EXPO_PUBLIC_API_URL":"http://10.20.1.155/lad-app/backend/api"}}
+{"_e":"devserver:start","_t":1795880516881,"mode":"development","web":true,"baseUrl":"","asyncRoutes":false,"routerRoot":"../..\\..\\app","serverComponents":false,"serverActions":false,"serverRendering":false,"apiRoutes":false,"exporting":false}
+{"_e":"metro:config","_t":1795880532010,"serverRoot":"../..\\..","projectRoot":"../..\\..","exporting":false,"flags":{"autolinkingModuleResolution":false,"serverActions":false,"serverComponents":false,"reactCompiler":false,"optimizeGraph":false,"treeshaking":false,"logbox":false}}
+{"_e":"metro:server_log","_t":1795880538459,"level":"warn","data":["Failed to download the latest version of React Native DevTools. Using a fallback version instead. Connect to the internet or check your network settings."]}
+{"_e":"expo:dev-tools-plugin:load","_t":1795880543911,"plugins":[]}
+{"_e":"metro:instantiate","_t":1795880602782,"atlas":false,"workers":3,"host":"::","port":8081}
+{"_e":"metro:client_log","_t":1795880678591,"level":"error","data":["Project is incompatible with this version of Expo Go\n\n• The installed version of Expo Go is for SDK 58.\n• The project you opened uses SDK 57.\n\nHow to fix this error:\nEither upgrade this project to SDK 58 or install an older version of Expo Go that is compatible with your project.\n\n<a href='https://docs.expo.dev/workflow/upgrading-expo-sdk-walkthrough/'>Learn how to upgrade to SDK 58.</a>\n\n<a href='https://expo.dev/go?sdkVersion=57&platform=android&device=true'>Learn how to install Expo Go for SDK 57</a>."]}
