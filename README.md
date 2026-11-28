@@ -53,6 +53,30 @@ The screenshots below show the student, teacher, and administrator experiences, 
 
 <img src="docs/screenshots/Mobile/register.png" alt="Mobile registration screen" width="320">
 
+**Student courses** — enrollment slots and current course enrollments.
+
+<img src="docs/screenshots/Mobile/student%20course%20overview.png" alt="Mobile student course overview showing enrollment status and courses" width="320">
+
+**Teacher dashboard** — class counts, learner metrics, and course performance.
+
+<img src="docs/screenshots/Mobile/teachers%20dashboard%20overview1.png" alt="Mobile teacher dashboard showing class and learner metrics" width="320">
+
+**Teacher performance** — cohort averages, priority support, and class performance.
+
+<img src="docs/screenshots/Mobile/teachers%20dashboard%20overview2.png" alt="Mobile teacher performance dashboard with cohort and class metrics" width="320">
+
+**Class comparison** — cohort averages, attendance, and at-risk indicators.
+
+<img src="docs/screenshots/Mobile/teacher%20class%20comparison.png" alt="Mobile class comparison showing cohort averages and support indicators" width="320">
+
+**Administrator overview** — institution staffing, enrollment, and support indicators.
+
+<img src="docs/screenshots/Mobile/admin%20dashboard%20overview.png" alt="Mobile administrator overview showing institution metrics" width="320">
+
+**Administrator dashboard** — institution-wide course, learner, and alert summaries.
+
+<img src="docs/screenshots/Mobile/admin%20dashboard%20overview%202.png" alt="Mobile administrator dashboard showing course, learner, and alert summaries" width="320">
+
 ## Architecture
 
 ### Component architecture
