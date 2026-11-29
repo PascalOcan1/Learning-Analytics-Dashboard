@@ -1,3 +1,6 @@
+## NAME: ABWOLA PASCAL OCAN
+## REGISTRATION NUMBER: 23/U/2184/GIM/PS
+## STUDENT NUMBER: 2301002184
 # Learning Analytics Dashboard
 
 A role-based learning analytics application for students, teachers, and administrators. The mobile client is built with React Native and Expo; a PHP REST API reads and updates data in MySQL.
